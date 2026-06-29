@@ -1,0 +1,7 @@
+product,stock,reorder_point,turnover_rate,margin_pct
+Widget A,450,200,8.2,42
+Widget B,120,150,12.5,38
+Widget C,890,300,5.1,55
+Widget D,45,100,18.3,29
+Widget E,670,250,6.8,48
+Widget F,210,180,9.4,51

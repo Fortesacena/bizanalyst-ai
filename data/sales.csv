@@ -1,0 +1,13 @@
+month,revenue,units,region,category
+Jan,142000,890,North,Electronics
+Feb,138000,820,North,Electronics
+Mar,165000,1020,North,Electronics
+Apr,158000,970,South,Electronics
+May,172000,1100,South,Electronics
+Jun,189000,1250,South,Electronics
+Jul,195000,1320,North,Apparel
+Aug,201000,1400,North,Apparel
+Sep,178000,1150,South,Apparel
+Oct,210000,1450,South,Electronics
+Nov,245000,1780,North,Electronics
+Dec,289000,2100,South,Electronics
