@@ -1,19 +1,4 @@
-"""
-BizAnalyst Agent — Multi-Agent Business Intelligence System
-------------------------------------------------------------
-Architecture (Groq/LiteLLM compatible):
-  root_agent (Orchestrator) — has MCP tools directly
-    ├── analysis_agent  — computes KPIs, trends, anomalies
-    └── report_agent    — synthesises findings into executive summaries
 
-Note: data_agent tools are merged into root_agent to avoid
-Groq schema validation issues with sub-agent transfers.
-
-Run with:
-    adk web bizanalyst_agent/
-or:
-    python run_agent.py
-"""
 
 import os
 import sys
@@ -22,15 +7,39 @@ from pathlib import Path
 from dotenv import load_dotenv
 from google.adk.agents import LlmAgent
 from google.adk.tools.mcp_tool.mcp_toolset import MCPToolset, StdioServerParameters
+from google.genai.types import GenerateContentConfig, SafetySetting, HarmCategory, HarmBlockThreshold
 
 load_dotenv()
 
-# ── MCP server path ───────────────────────────────────────────────────────────
+
 MCP_SERVER_PATH = str(
     Path.cwd() / "mcp_server" / "bizanalyst_mcp_server.py"
 )
 
-MODEL = os.getenv("GEMINI_MODEL", "groq/llama-3.1-8b-instant")
+MODEL = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
+
+
+
+SAFE_CONFIG = GenerateContentConfig(
+    safety_settings=[
+        SafetySetting(
+            category=HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+            threshold=HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
+        ),
+        SafetySetting(
+            category=HarmCategory.HARM_CATEGORY_HARASSMENT,
+            threshold=HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
+        ),
+        SafetySetting(
+            category=HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+            threshold=HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
+        ),
+        SafetySetting(
+            category=HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
+            threshold=HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
+        ),
+    ]
+)
 
 
 # ── Shared MCP toolset factory ────────────────────────────────────────────────
@@ -60,6 +69,7 @@ Always cite the specific numbers behind each insight. Use clear section headers.
 Flag anything that looks like a risk, an opportunity, or an anomaly.
 Your audience is a business manager — be direct and actionable.""",
     tools=[_mcp_tools()],
+    generate_content_config=SAFE_CONFIG,
 )
 
 
@@ -79,6 +89,7 @@ Structure your response as:
 
 Be decisive. Executives need clarity, not volume.""",
     tools=[_mcp_tools()],
+    generate_content_config=SAFE_CONFIG,
 )
 
 
@@ -108,4 +119,5 @@ For every user question:
 Always be transparent about what data you found.""",
     tools=[_mcp_tools()],
     sub_agents=[analysis_agent, report_agent],
+    generate_content_config=SAFE_CONFIG,
 )
